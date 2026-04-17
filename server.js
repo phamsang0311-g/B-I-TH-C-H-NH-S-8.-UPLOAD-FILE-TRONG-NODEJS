@@ -6,7 +6,7 @@ const fs = require('fs');
 const app = express();
 const PORT = 8017;
 
-// 1. Cấu hình lưu trữ
+// 1. Cấu hình lưu trữ (Storage)
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         const uploadPath = path.join(__dirname, 'public/uploads');
@@ -20,7 +20,7 @@ const storage = multer.diskStorage({
     }
 });
 
-// Cấu hình Multer với giới hạn 17 file
+// Giới hạn 17 file
 const upload = multer({ 
     storage: storage,
     limits: { files: 17 } 
@@ -30,12 +30,12 @@ app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
-// 2. Routes
+// 2. Các Route chính
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'views/master.html'));
 });
 
-// Route Upload có xử lý lỗi vượt quá 17 file
+// Route Upload
 app.post('/upload', (req, res) => {
     upload.array('many-files', 17)(req, res, (err) => {
         if (err instanceof multer.MulterError) {
@@ -46,11 +46,7 @@ app.post('/upload', (req, res) => {
         } else if (err) {
             return res.status(500).json({ status: 'error', message: 'Lỗi Server!' });
         }
-
-        if (!req.files || req.files.length === 0) {
-            return res.status(400).json({ status: 'error', message: 'Chưa chọn file!' });
-        }
-
+        if (!req.files || req.files.length === 0) return res.status(400).json({ status: 'error', message: 'Chưa chọn file!' });
         res.json({ status: 'success', count: req.files.length });
     });
 });
@@ -64,6 +60,20 @@ app.get('/files', (req, res) => {
     });
 });
 
+// Route Xóa file (MỚI THÊM)
+app.delete('/delete-file/:name', (req, res) => {
+    const fileName = req.params.name;
+    const filePath = path.join(__dirname, 'public/uploads', fileName);
+    if (fs.existsSync(filePath)) {
+        fs.unlink(filePath, (err) => {
+            if (err) return res.status(500).json({ status: 'error', message: 'Không thể xóa file' });
+            res.json({ status: 'success', message: 'Đã xóa file thành công' });
+        });
+    } else {
+        res.status(404).json({ status: 'error', message: 'File không tồn tại' });
+    }
+});
+
 app.listen(PORT, () => {
-    console.log(`🚀 Server giới hạn 17 file chạy tại: http://localhost:${PORT}`);
+    console.log(`🚀 Server Vip Pro đang chạy tại: http://localhost:${PORT}`);
 });

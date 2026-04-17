@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚡ VIP Cloud - 17 Files Max</title>
+    <title>⚡ VIP Cloud Uploader - Full Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body {
             background: radial-gradient(circle, #2a3b53 0%, #0f172a 100%);
             color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            font-family: 'Segoe UI', sans-serif; margin: 0; overflow-x: hidden;
+            font-family: 'Segoe UI', sans-serif; margin: 0;
         }
         .glass-card {
             background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
@@ -21,11 +21,11 @@
         .upload-zone {
             border: 2px dashed rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.03);
             border-radius: 25px; padding: 60px 20px; margin-bottom: 30px; cursor: pointer;
-            transition: all 0.4s ease; position: relative;
+            transition: all 0.4s ease;
         }
-        .upload-zone:hover { border-color: #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.3); transform: translateY(-2px); }
+        .upload-zone:hover { border-color: #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.3); }
         
-        /* Nút Upload với vệt sáng trắng phát sáng chạy chậm */
+        /* Nút chính với vệt sáng chạy chậm */
         .btn-upload {
             background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
             border: none; padding: 18px; border-radius: 15px; font-weight: 800;
@@ -36,10 +36,10 @@
         .btn-upload::before {
             content: ''; position: absolute; top: 0; left: -150%; width: 80%; height: 100%;
             background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
-            transform: skewX(-30deg); filter: blur(8px); transition: none;
+            transform: skewX(-30deg); filter: blur(8px);
         }
         .btn-upload:hover::before { left: 200%; transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
-        .btn-upload:hover { transform: translateY(-4px); box-shadow: 0 15px 40px rgba(14, 165, 233, 0.6); }
+        .btn-upload:hover { transform: translateY(-4px); }
 
         .btn-view-list {
             background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.7);
@@ -48,11 +48,16 @@
         }
         .file-list-box {
             margin-top: 20px; padding: 10px; background: rgba(0, 0, 0, 0.2);
-            border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.05);
-            max-height: 180px; overflow-y: auto; text-align: left;
+            border-radius: 15px; max-height: 200px; overflow-y: auto; text-align: left;
         }
-        .file-item { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; }
-        .file-name { color: #38bdf8; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+        .file-item { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; align-items: center; }
+        .file-name { color: #38bdf8; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+        
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);
+            font-size: 0.65rem; padding: 3px 10px; border-radius: 8px; margin-left: 5px; transition: all 0.3s ease;
+        }
+        .btn-delete:hover { background: #ef4444; color: white; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
     </style>
 </head>
 <body>
@@ -69,7 +74,6 @@
         <button type="button" class="btn-view-list" onclick="toggleFileList()">📂 XEM DANH SÁCH FILE</button>
     </form>
     <div id="fileListContainer" class="file-list-box" style="display: none;"><ul id="fileList" class="list-unstyled mb-0"></ul></div>
-    <p class="mt-4" style="color: rgba(255,255,255,0.2); font-size: 0.8rem;">Giới hạn: 17 files • VIP Edition 2026</p>
 </div>
 
 <script>
@@ -78,9 +82,8 @@
 
     function showCount() {
         if (fileInput.files.length > 17) {
-            Swal.fire('Lỗi!', 'Bạn chọn quá 17 file rồi!', 'error');
+            Swal.fire('Lỗi!', 'Tối đa 17 file!', 'error');
             fileInput.value = ""; 
-            statusText.innerHTML = "Kéo thả (Tối đa 17 file)";
         } else if (fileInput.files.length > 0) {
             statusText.innerHTML = `Đã chọn ${fileInput.files.length} tập tin`;
             statusText.style.color = "#38bdf8";
@@ -89,24 +92,15 @@
 
     document.getElementById('uploadForm').onsubmit = async (e) => {
         e.preventDefault();
-        const files = fileInput.files;
-        if(files.length === 0) return Swal.fire('Opps!', 'Chưa chọn file.', 'warning');
-        if(files.length > 17) return Swal.fire('Lỗi!', 'Tối đa 17 file thôi bạn ơi!', 'error');
-
+        if(fileInput.files.length === 0) return Swal.fire('Opps!', 'Chưa chọn file.', 'warning');
         const formData = new FormData();
-        for (let i = 0; i < files.length; i++) formData.append('many-files', files[i]);
-
-        Swal.fire({ title: 'Đang xử lý...', didOpen: () => { Swal.showLoading() } });
-
+        for (let i = 0; i < fileInput.files.length; i++) formData.append('many-files', fileInput.files[i]);
+        Swal.fire({ title: 'Đang tải...', didOpen: () => Swal.showLoading() });
         try {
             const res = await fetch('/upload', { method: 'POST', body: formData });
             const data = await res.json();
-            if (data.status === 'success') {
-                Swal.fire('Thành công!', `Đã tải ${data.count} file lên hệ thống.`, 'success').then(() => location.reload());
-            } else {
-                Swal.fire('Thất bại', data.message, 'error');
-            }
-        } catch (err) { Swal.fire('Lỗi!', 'Không kết nối được server.', 'error'); }
+            if (data.status === 'success') Swal.fire('Thành công!', `Đã tải ${data.count} file`, 'success').then(() => location.reload());
+        } catch (err) { Swal.fire('Lỗi!', 'Thất bại!', 'error'); }
     };
 
     async function toggleFileList() {
@@ -118,11 +112,41 @@
                 const files = await res.json();
                 list.innerHTML = files.length === 0 ? '<li class="text-center p-2">Trống</li>' : '';
                 files.forEach(file => {
-                    list.innerHTML += `<li class="file-item"><span class="file-name">📄 ${file}</span><a href="/uploads/${file}" target="_blank" class="btn btn-sm btn-outline-info" style="font-size: 0.6rem;">Xem</a></li>`;
+                    list.innerHTML += `
+                        <li class="file-item">
+                            <span class="file-name">📄 ${file}</span>
+                            <div>
+                                <a href="/uploads/${file}" target="_blank" class="btn btn-sm btn-outline-info" style="font-size: 0.65rem;">Xem</a>
+                                <button onclick="deleteFile('${file}')" class="btn-delete">Xóa</button>
+                            </div>
+                        </li>`;
                 });
                 container.style.display = 'block';
-            } catch (err) { Swal.fire('Lỗi', 'Không lấy được danh sách', 'error'); }
+            } catch (err) { Swal.fire('Lỗi', 'Thất bại', 'error'); }
         } else { container.style.display = 'none'; }
+    }
+
+    async function deleteFile(fileName) {
+        const result = await Swal.fire({
+            title: 'Xóa file?',
+            text: `Bạn muốn xóa: ${fileName}?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'Xóa ngay',
+            cancelButtonText: 'Hủy'
+        });
+        if (result.isConfirmed) {
+            try {
+                const res = await fetch(`/delete-file/${fileName}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    Swal.fire('Xong!', 'Đã xóa file', 'success');
+                    document.getElementById('fileListContainer').style.display = 'none';
+                    toggleFileList();
+                }
+            } catch (err) { Swal.fire('Lỗi!', 'Không thể xóa', 'error'); }
+        }
     }
 </script>
 </body>
